@@ -44,19 +44,24 @@
     }
 
     * { box-sizing: border-box; }
-    html, body {
+    html {
       margin: 0;
       padding: 0;
-      height: auto;
-      min-height: 100%;
-      overflow-y: auto;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+      overflow-y: scroll;
       -webkit-overflow-scrolling: touch;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      overscroll-behavior-y: contain;
+      overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
     }
 
     .topbar {
@@ -103,10 +108,9 @@
       justify-content: center;
       gap: 6px;
       user-select: none;
-      transition: transform 0.08s ease, background 0.15s ease;
+      touch-action: manipulation;
     }
     .icon-btn { width: 38px; padding: 0; }
-    .icon-btn:active, .share-btn:active { transform: scale(0.95); }
 
     .tabs-wrap {
       position: sticky;
@@ -133,9 +137,9 @@
       cursor: pointer;
       border-bottom: 3px solid transparent;
       user-select: none;
+      touch-action: manipulation;
     }
     .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
-    .tab-btn:active { background: var(--surface-alt); }
 
     .container {
       max-width: 920px;
@@ -186,9 +190,8 @@
       font-weight: 700;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.08s ease, border-color 0.15s ease;
+      touch-action: manipulation;
     }
-    .btn:active { transform: scale(0.96); }
     .btn:hover { border-color: var(--brand); }
 
     .chips { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -216,9 +219,7 @@
       padding: 11px 12px;
       cursor: pointer;
       box-shadow: var(--shadow);
-      transition: transform 0.08s ease, border-color 0.15s ease;
     }
-    .rank-row:active { transform: scale(0.99); border-color: var(--brand); }
 
     .pos { font-weight: 800; font-size: 0.95rem; text-align: center; color: var(--muted); }
     .pos.top1 { color: #d97706; }
@@ -324,7 +325,6 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -533,454 +533,4 @@
         { id: "jac", name: "Jacuipense", div: "C", color: "#166534", stadium: "Eliel Martins", obj: 35 },
         { id: "man", name: "Manaus", div: "C", color: "#1d4ed8", stadium: "Arena da Amazônia", obj: 38 },
         { id: "mar", name: "Maringá", div: "C", color: "#334155", stadium: "Willie Davids", obj: 39 },
-        { id: "nau", name: "Náutico", div: "C", color: "#dc2626", stadium: "Aflitos", obj: 56 },
-        { id: "ret", name: "Retrô", div: "C", color: "#0f172a", stadium: "Arena de Pernambuco", obj: 37 },
-        { id: "sam", name: "Sampaio Corrêa", div: "C", color: "#15803d", stadium: "Castelão (MA)", obj: 46 },
-        { id: "sao_b", name: "São Bernardo", div: "C", color: "#ca8a04", stadium: "Primeiro de Maio", obj: 41 },
-        { id: "sao_j", name: "São José-RS", div: "C", color: "#1e3a8a", stadium: "Passo d'Areia", obj: 39 },
-        { id: "tom", name: "Tombense", div: "C", color: "#b91c1c", stadium: "Almeidão (MG)", obj: 38 },
-        { id: "vol", name: "Volta Redonda", div: "C", color: "#ca8a04", stadium: "Raulino de Oliveira", obj: 43 },
-        { id: "ypi", name: "Ypiranga-RS", div: "C", color: "#15803d", stadium: "Colosso da Lagoa", obj: 40 },
-        { id: "cam_c", name: "Campinense", div: "C", color: "#b91c1c", stadium: "Amigão", obj: 44 }
-      ];
-
-      const CRITERIA = [
-        { id: "brasileirao", block: "obj", name: "Brasileirões", desc: "Títulos da Série A do Campeonato Brasileiro.", weight: 9, enabled: true, mode: "obj" },
-        { id: "libertadores", block: "obj", name: "Libertadores", desc: "Conquistas da principal competição da América do Sul.", weight: 10, enabled: true, mode: "obj" },
-        { id: "cdb", block: "obj", name: "Copa do Brasil", desc: "Títulos do mata-mata nacional.", weight: 7, enabled: true, mode: "obj" },
-        { id: "mundial", block: "obj", name: "Mundial / Intercontinental", desc: "Conquistas mundiais ou intercontinentais reconhecidas.", weight: 8, enabled: true, mode: "obj" },
-        { id: "recopa", block: "obj", name: "Recopa Sul-Americana", desc: "Duelo entre os campeões da Libertadores e Sul-Americana.", weight: 4, enabled: true, mode: "obj" },
-        { id: "supercopa", block: "obj", name: "Supercopa do Brasil", desc: "Duelo entre o campeão brasileiro e o da Copa do Brasil.", weight: 3, enabled: true, mode: "obj" },
-        { id: "estaduais", block: "obj", name: "Estaduais", desc: "Peso histórico dos títulos regionais e estaduais.", weight: 2, enabled: false, mode: "obj" },
-        { id: "estadio", block: "sub", name: "Estádio", desc: "Estrutura, atmosfera, localização e mística da casa do clube.", weight: 6, enabled: true, mode: "sub" },
-        { id: "torcida", block: "sub", name: "Torcida", desc: "Tamanho, engajamento, festa e presença nos jogos.", weight: 7, enabled: true, mode: "sub" },
-        { id: "camisa", block: "sub", name: "Camisa", desc: "Beleza dos uniformes e tradição visual do manto.", weight: 4, enabled: true, mode: "sub" },
-        { id: "resenha", block: "sub", name: "Resenha / Entretenimento", desc: "Capacidade de gerar meme, caos e entretenimento.", weight: 4, enabled: true, mode: "sub" },
-        { id: "mata_mata", block: "sub", name: "Peso no Mata-Mata", desc: "Mística copeira e medo que impõe em jogos eliminatórios.", weight: 6, enabled: true, mode: "sub" },
-        { id: "rebaixamentos", block: "pen", name: "Rebaixamentos", desc: "Desconta pontos conforme o histórico de quedas de divisão.", weight: 6, enabled: true, mode: "pen" },
-        { id: "odio_rivais", block: "pen", name: "Ódio dos Rivais", desc: "O quanto o clube incomoda e gera antipatia fora da sua torcida.", weight: 4, enabled: true, mode: "pen" },
-        { id: "ajuda_externa", block: "pen", name: "Ajuda Externa", desc: "Percepção de favorecimento extracampo ou de arbitragem.", weight: 5, enabled: true, mode: "pen" },
-        { id: "soberba", block: "pen", name: "Soberba da Torcida", desc: "Penalidade para quem canta vitória antes da hora.", weight: 3, enabled: false, mode: "pen" }
-      ];
-
-      function defaultScores() {
-        const scores = {};
-        for (const t of TEAMS) {
-          const base = Math.max(2, Math.min(9, Math.round(t.obj / 12)));
-          scores[t.id] = {
-            estadio: base,
-            torcida: base,
-            camisa: Math.max(3, Math.min(9, ((base + 1) % 9) + 1)),
-            resenha: 5,
-            mata_mata: base,
-            rebaixamentos: t.div === "A" ? 2 : t.div === "B" ? 5 : 7,
-            odio_rivais: TOP12_IDS.includes(t.id) ? 7 : 3,
-            ajuda_externa: 3,
-            soberba: TOP12_IDS.includes(t.id) ? 6 : 2
-          };
-        }
-        return scores;
-      }
-
-      function defaultState() {
-        return {
-          activeTab: "ranking",
-          filterLabel: "Todos (64)",
-          activeTeamIds: TEAMS.map((t) => t.id),
-          criteria: CRITERIA.map((c) => ({ ...c })),
-          scores: defaultScores(),
-          noteCriterionId: "estadio"
-        };
-      }
-
-      let state = loadState();
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          const parsed = JSON.parse(raw);
-          const base = defaultState();
-          return {
-            ...base,
-            ...parsed,
-            activeTeamIds: Array.isArray(parsed.activeTeamIds) && parsed.activeTeamIds.length ? parsed.activeTeamIds : base.activeTeamIds,
-            criteria: Array.isArray(parsed.criteria) && parsed.criteria.length ? parsed.criteria : base.criteria,
-            scores: { ...base.scores, ...(parsed.scores || {}) }
-          };
-        } catch (_err) {
-          return defaultState();
-        }
-      }
-
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_err) {}
-      }
-
-      function applyTheme(theme) {
-        const isDark = theme === "dark";
-        document.documentElement.classList.toggle("dark", isDark);
-        const btn = document.getElementById("btnTheme");
-        const meta = document.getElementById("themeColorMeta");
-        if (btn) btn.textContent = isDark ? "☀️" : "🌙";
-        if (meta) meta.setAttribute("content", isDark ? "#0f172a" : "#374df5");
-        try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_err) {}
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.remove("show"), 2000);
-      }
-
-      function crestSvg(team) {
-        const initials = team.name.split(/[\s-]+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase();
-        return `<svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
-          <path d="M18 2.5 L30.5 7 L28.5 21 C27 27.5 22.5 31.5 18 33.5 C13.5 31.5 9 27.5 7.5 21 L5.5 7 Z" fill="${team.color}" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
-          <path d="M18 5 L28 8.7 L26.3 20.5 C25 25.8 21.4 29 18 30.8 C14.6 29 11 25.8 9.7 20.5 L8 8.7 Z" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-          <text x="18" y="21.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800" font-family="sans-serif">${initials}</text>
-        </svg>`;
-      }
-
-      function computeTeamScore(team) {
-        const enabledCriteria = state.criteria.filter((c) => c.enabled && c.weight > 0);
-        const totalWeight = enabledCriteria.reduce((acc, c) => acc + c.weight, 0) || 1;
-        const tScores = state.scores[team.id] || {};
-        let positiveSum = 0;
-        let penaltySum = 0;
-        const breakdown = [];
-
-        for (const c of enabledCriteria) {
-          let raw = 0;
-          if (c.mode === "obj") {
-            const mod = c.id === "estaduais" ? 0.85 : c.id === "recopa" ? 0.9 : c.id === "supercopa" ? 0.88 : 1;
-            raw = Math.max(0, Math.min(10, (team.obj / 10) * mod));
-          } else {
-            raw = Math.max(0, Math.min(10, Number(tScores[c.id] ?? 5)));
-          }
-          const weighted = (raw / 10) * c.weight;
-          if (c.mode === "pen") {
-            penaltySum += weighted;
-            breakdown.push({ name: c.name, val: -weighted, isPen: true });
-          } else {
-            positiveSum += weighted;
-            breakdown.push({ name: c.name, val: weighted, isPen: false });
-          }
-        }
-
-        const normalized = Math.max(0, Math.min(100, ((positiveSum - penaltySum) / totalWeight) * 100));
-        return { score: normalized, breakdown };
-      }
-
-      function setTab(tabName) {
-        state.activeTab = tabName;
-        saveState();
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tabName));
-      }
-
-      function renderRanking() {
-        const activeSet = new Set(state.activeTeamIds);
-        const badge = document.getElementById("rankingFilterBadge");
-        if (badge) badge.textContent = `Exibindo: ${state.filterLabel} (${activeSet.size})`;
-
-        const rows = TEAMS
-          .filter((t) => activeSet.has(t.id))
-          .map((t) => ({ team: t, ...computeTeamScore(t) }))
-          .sort((a, b) => b.score - a.score);
-
-        const list = document.getElementById("rankingList");
-        if (!list) return;
-
-        list.innerHTML = rows.map((item, idx) => {
-          const pos = idx + 1;
-          const posClass = pos === 1 ? "top1" : pos === 2 ? "top2" : pos === 3 ? "top3" : "";
-          return `
-            <div class="rank-row" data-team-id="${item.team.id}">
-              <div class="pos ${posClass}">${pos}º</div>
-              <div>${crestSvg(item.team)}</div>
-              <div>
-                <div class="team-name">${item.team.name}</div>
-                <div class="team-meta">Série ${item.team.div} · toque para detalhes</div>
-              </div>
-              <div class="score-badge">${item.score.toFixed(1)}</div>
-            </div>
-          `;
-        }).join("");
-
-        list.querySelectorAll(".rank-row").forEach((row) => {
-          row.addEventListener("click", () => openBreakdown(row.dataset.teamId));
-        });
-      }
-
-      function renderTeams() {
-        const activeSet = new Set(state.activeTeamIds);
-        const badge = document.getElementById("timesCountBadge");
-        if (badge) badge.textContent = `${activeSet.size} de ${TEAMS.length} clubes ativos`;
-
-        const query = (document.getElementById("teamSearch")?.value || "").trim().toLowerCase();
-        const filtered = TEAMS.filter((t) => !query || t.name.toLowerCase().includes(query) || `série ${t.div.toLowerCase()}`.includes(query));
-        const grid = document.getElementById("teamGrid");
-        if (!grid) return;
-
-        grid.innerHTML = filtered.map((t) => {
-          const checked = activeSet.has(t.id);
-          return `
-            <div class="team-toggle ${checked ? "" : "off"}">
-              <div class="team-left">
-                ${crestSvg(t)}
-                <div>
-                  <div class="team-name">${t.name}</div>
-                  <div class="team-meta">Série ${t.div}</div>
-                </div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" data-team-toggle="${t.id}" ${checked ? "checked" : ""} />
-                <span class="slider"></span>
-              </label>
-            </div>
-          `;
-        }).join("");
-
-        grid.querySelectorAll("input[data-team-toggle]").forEach((input) => {
-          input.addEventListener("change", () => {
-            const id = input.dataset.teamToggle;
-            const next = new Set(state.activeTeamIds);
-            if (input.checked) next.add(id);
-            else if (next.size > 1) next.delete(id);
-            else {
-              input.checked = true;
-              showToast("Mantenha ao menos 1 clube ativo");
-              return;
-            }
-            state.activeTeamIds = Array.from(next);
-            state.filterLabel = "Seleção manual";
-            saveState();
-            renderAll();
-          });
-        });
-      }
-
-      function renderCriteria() {
-        const blocks = [
-          { key: "obj", title: "1. Objetivos" },
-          { key: "sub", title: "2. Subjetivos (0–10)" },
-          { key: "pen", title: "3. Penalidades" }
-        ];
-        const wrap = document.getElementById("criteriaBlocks");
-        if (!wrap) return;
-
-        wrap.innerHTML = blocks.map((b) => {
-          const items = state.criteria.filter((c) => c.block === b.key);
-          return `
-            <div class="card">
-              <h3 class="block-title">${b.title}</h3>
-              ${items.map((c) => `
-                <div class="crit-item">
-                  <div class="crit-top">
-                    <div>
-                      <strong>${c.name}</strong>
-                      <div class="crit-desc">${c.desc || ""}</div>
-                    </div>
-                    <label class="switch">
-                      <input type="checkbox" data-crit-toggle="${c.id}" ${c.enabled ? "checked" : ""} />
-                      <span class="slider"></span>
-                    </label>
-                  </div>
-                  <div class="crit-controls">
-                    <input type="range" min="0" max="10" step="1" value="${c.weight}" data-crit-weight="${c.id}" />
-                    <span class="team-meta" style="text-align:right;font-weight:700;">Peso ${c.weight}/10</span>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          `;
-        }).join("");
-
-        wrap.querySelectorAll("input[data-crit-toggle]").forEach((el) => {
-          el.addEventListener("change", () => {
-            const c = state.criteria.find((x) => x.id === el.dataset.critToggle);
-            if (!c) return;
-            c.enabled = el.checked;
-            saveState();
-            renderRanking();
-            renderNotesSelect();
-            renderNotesList();
-          });
-        });
-
-        wrap.querySelectorAll("input[data-crit-weight]").forEach((el) => {
-          el.addEventListener("input", () => {
-            const c = state.criteria.find((x) => x.id === el.dataset.critWeight);
-            if (!c) return;
-            c.weight = Number(el.value);
-            saveState();
-            renderCriteria();
-            renderRanking();
-          });
-        });
-      }
-
-      function renderNotesSelect() {
-        const select = document.getElementById("noteCriterionSelect");
-        if (!select) return;
-        const subjective = state.criteria.filter((c) => c.mode === "sub" || c.mode === "pen");
-        if (!subjective.some((c) => c.id === state.noteCriterionId)) state.noteCriterionId = subjective[0]?.id || "estadio";
-        select.innerHTML = subjective.map((c) => `<option value="${c.id}" ${c.id === state.noteCriterionId ? "selected" : ""}>${c.name}</option>`).join("");
-        const current = subjective.find((c) => c.id === state.noteCriterionId);
-        const descEl = document.getElementById("noteCriterionDesc");
-        if (descEl) descEl.textContent = current?.desc || "";
-      }
-
-      function renderNotesList() {
-        const activeSet = new Set(state.activeTeamIds);
-        const badge = document.getElementById("notesFilterBadge");
-        if (badge) badge.textContent = `Exibindo: ${state.filterLabel} (${activeSet.size})`;
-
-        const critId = state.noteCriterionId || "estadio";
-        const query = (document.getElementById("noteSearch")?.value || "").trim().toLowerCase();
-        const teams = TEAMS.filter((t) => activeSet.has(t.id) && (!query || t.name.toLowerCase().includes(query)));
-        const list = document.getElementById("notesList");
-        if (!list) return;
-
-        list.innerHTML = teams.map((t) => {
-          const val = Number(state.scores[t.id]?.[critId] ?? 5);
-          const showStadium = critId === "estadio";
-          return `
-            <div class="note-row">
-              <div class="note-header">
-                <div class="team-left">
-                  ${crestSvg(t)}
-                  <div>
-                    <div class="team-name">${t.name}</div>
-                    ${showStadium ? `<span class="stadium-tag">Estádio: ${t.stadium}</span>` : ""}
-                  </div>
-                </div>
-                <strong id="val-${t.id}">${val}/10</strong>
-              </div>
-              <input type="range" min="0" max="10" step="1" value="${val}" data-note-team="${t.id}" />
-            </div>
-          `;
-        }).join("");
-
-        list.querySelectorAll("input[data-note-team]").forEach((slider) => {
-          slider.addEventListener("input", () => {
-            const teamId = slider.dataset.noteTeam;
-            const v = Number(slider.value);
-            state.scores[teamId] = state.scores[teamId] || {};
-            state.scores[teamId][critId] = v;
-            const label = document.getElementById("val-" + teamId);
-            if (label) label.textContent = `${v}/10`;
-            saveState();
-            renderRanking();
-          });
-        });
-      }
-
-      function openBreakdown(teamId) {
-        const team = TEAMS.find((t) => t.id === teamId);
-        if (!team) return;
-        const result = computeTeamScore(team);
-        const title = document.getElementById("modalTitle");
-        const body = document.getElementById("modalBody");
-        if (title) title.textContent = `${team.name} · ${result.score.toFixed(1)} pts`;
-        if (body) {
-          body.innerHTML = result.breakdown.map((b) => `
-            <div class="breakdown-line">
-              <span>${b.name}</span>
-              <strong style="color:${b.isPen ? "var(--bad)" : "var(--ok)"}">${b.isPen ? b.val.toFixed(1) : "+" + b.val.toFixed(1)}</strong>
-            </div>
-          `).join("");
-        }
-        document.getElementById("modalBackdrop")?.classList.add("open");
-      }
-
-      function renderAll() {
-        renderRanking();
-        renderTeams();
-        renderCriteria();
-        renderNotesSelect();
-        renderNotesList();
-      }
-
-      function bindEvents() {
-        document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
-        document.getElementById("btnGoTimes")?.addEventListener("click", () => setTab("times"));
-        document.getElementById("btnTheme")?.addEventListener("click", () => applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark"));
-
-        document.getElementById("btnShare")?.addEventListener("click", async () => {
-          const activeSet = new Set(state.activeTeamIds);
-          const top = TEAMS.filter((t) => activeSet.has(t.id)).map((t) => ({ t, ...computeTeamScore(t) })).sort((a, b) => b.score - a.score).slice(0, 10);
-          const text = [`Sem Clubismo (${state.filterLabel}):`, ...top.map((item, i) => `${i + 1}. ${item.t.name} — ${item.score.toFixed(1)}`)].join("\n");
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText(text);
-              showToast("Top 10 copiado para o WhatsApp!");
-              return;
-            }
-          } catch (_err) {}
-          showToast("Não foi possível copiar automaticamente");
-        });
-
-        document.querySelectorAll("#teamPresets [data-preset]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const p = btn.dataset.preset;
-            if (p === "all") { state.activeTeamIds = TEAMS.map((t) => t.id); state.filterLabel = "Todos (64)"; }
-            else if (p === "top12") { state.activeTeamIds = [...TOP12_IDS]; state.filterLabel = "Top 12"; }
-            else { state.activeTeamIds = TEAMS.filter((t) => t.div === p).map((t) => t.id); state.filterLabel = `Série ${p}`; }
-            saveState();
-            renderAll();
-            showToast(`Filtro aplicado: ${state.filterLabel}`);
-          });
-        });
-
-        document.getElementById("btnResetTeams")?.addEventListener("click", () => {
-          state.activeTeamIds = TEAMS.map((t) => t.id);
-          state.filterLabel = "Todos (64)";
-          saveState();
-          renderAll();
-          showToast("Clubes restaurados");
-        });
-
-        document.getElementById("teamSearch")?.addEventListener("input", renderTeams);
-
-        document.querySelectorAll("#criteriaPresets [data-cpreset]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const mode = btn.dataset.cpreset;
-            if (mode === "balanced") state.criteria = CRITERIA.map((c) => ({ ...c }));
-            else if (mode === "objective") state.criteria = state.criteria.map((c) => ({ ...c, enabled: c.mode === "obj" && c.id !== "estaduais" }));
-            else if (mode === "noPenalties") state.criteria = state.criteria.map((c) => ({ ...c, enabled: c.mode === "pen" ? false : c.enabled }));
-            else if (mode === "all") state.criteria = state.criteria.map((c) => ({ ...c, enabled: true }));
-            saveState();
-            renderAll();
-            showToast("Preset de critérios aplicado");
-          });
-        });
-
-        document.getElementById("noteCriterionSelect")?.addEventListener("change", (e) => {
-          state.noteCriterionId = e.target.value;
-          saveState();
-          renderNotesSelect();
-          renderNotesList();
-        });
-
-        document.getElementById("noteSearch")?.addEventListener("input", renderNotesList);
-        document.getElementById("modalClose")?.addEventListener("click", () => document.getElementById("modalBackdrop")?.classList.remove("open"));
-        document.getElementById("modalBackdrop")?.addEventListener("click", (e) => { if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open"); });
-      }
-
-      document.addEventListener("DOMContentLoaded", () => {
-        let savedTheme = "light";
-        try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (_err) {}
-        applyTheme(savedTheme);
-        bindEvents();
-        setTab(state.activeTab || "ranking");
-        renderAll();
-      });
-    })();
-  </script>
-</body>
-</html>
+        { id: "nau", name: "Náutico", div: 
