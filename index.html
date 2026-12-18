@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="themeColorMeta" content="#374df5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sem Clubismo" />
+  <title>Sem Clubismo</title>
+  <style>
+    :root {
+      --bg: #f1f4f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #5b667a;
+      --line: #e2e8f0;
+      --brand: #374df5;
+      --brand-ink: #ffffff;
+      --brand-soft: #eef1ff;
+      --ok: #12805c;
+      --ok-soft: #e8f7f1;
+      --bad: #c62828;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    html.dark {
+      --bg: #0f172a;
+      --surface: #162033;
+      --surface-alt: #1e2b42;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #2a3a54;
+      --brand: #4f66ff;
+      --brand-ink: #ffffff;
+      --brand-soft: rgba(79, 102, 255, 0.16);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --bad: #f87171;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: auto;
+      min-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--brand);
+      color: var(--brand-ink);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn, .share-btn {
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 11px;
+      height: 38px;
+      padding: 0 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .icon-btn { width: 38px; padding: 0; }
+    .icon-btn:active, .share-btn:active { transform: scale(0.95); }
+
+    .tabs-wrap {
+      position: sticky;
+      top: calc(62px + env(safe-area-inset-top));
+      z-index: 25;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 13px 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      user-select: none;
+    }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .tab-btn:active { background: var(--surface-alt); }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 14px calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:hover { border-color: var(--brand); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .search-input, .select-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 0.94rem;
+    }
+
+    .rank-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 34px 36px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    .rank-row:active { transform: scale(0.99); border-color: var(--brand); }
+
+    .pos { font-weight: 800; font-size: 0.95rem; text-align: center; color: var(--muted); }
+    .pos.top1 { color: #d97706; }
+    .pos.top2 { color: #64748b; }
+    .pos.top3 { color: #9a5b13; }
+
+    .team-name { font-weight: 700; font-size: 0.94rem; }
+    .team-meta { font-size: 0.76rem; color: var(--muted); }
+
+    .crit-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .score-badge {
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .team-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+    .team-toggle.off { opacity: 0.55; }
+    .team-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+    .block-title { margin: 0 0 10px; font-size: 0.95rem; font-weight: 800; }
+
+    .crit-item {
+      border-top: 1px solid var(--line);
+      padding: 11px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .crit-item:first-of-type { border-top: 0; }
+    .crit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .crit-controls { display: grid; grid-template-columns: 1fr 74px; gap: 10px; align-items: center; }
+
+    .note-row { border-top: 1px solid var(--line); padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+    .note-row:first-child { border-top: 0; }
+    .note-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .stadium-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 4px 8px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    input[type="range"] { accent-color: var(--brand); height: 22px; cursor: pointer; }
+
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--brand); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      z-index: 60;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+    @media (min-width: 640px) {
+      .modal { border-radius: 16px; padding: 16px; }
+    }
+
+    .breakdown-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand-title">Sem Clubismo</h1>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnTheme" type="button" title="Alternar modo noturno" aria-label="Alternar modo noturno">🌙</button>
+        <button class="share-btn" id="btnShare" type="button">Compartilhar</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-wrap" aria-label="Navegação principal">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="ranking" type="button">Ranking</button>
+      <button class="tab-btn" data-tab="times" type="button">Times</button>
+      <button class="tab-btn" data-tab="criterios" type="button">Critérios</button>
+      <button class="tab-btn" data-tab="notas" type="button">Notas</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="panel active" id="panel-ranking">
+      <div class="toolbar">
+        <span class="pill" id="rankingFilterBadge">Exibindo: Todos (64)</span>
+        <button class="btn" id="btnGoTimes" type="button">Alterar na aba Times</button>
+      </div>
+      <div class="rank-list" id="rankingList"></div>
+    </section>
+
+    <section class="panel" id="panel-times">
+      <div class="card">
+        <div class="toolbar">
+          <span class="pill" id="timesCountBadge">64 de 64 clubes ativos</span>
+          <button class="btn" id="btnResetTeams" type="button">Restaurar padrão</button>
+        </div>
+        <div class="chips" id="teamPresets">
+          <button class="btn" data-preset="all" type="button">Todos (64)</button>
+          <button class="btn" data-preset="top12" type="button">Top 12</button>
+          <button class="btn" data-preset="A" type="button">Série A (20)</button>
+          <button class="btn" data-preset="B" type="button">Série B (20)</button>
+          <button class="btn" data-preset="C" type="button">Série C (24)</button>
+        </div>
+        <div style="margin-top: 10px;">
+          <input class="search-input" id="teamSearch" type="search" placeholder="Buscar clube por nome ou divisão..." />
+        </div>
+      </div>
+      <div class="team-grid" id="teamGrid"></div>
+    </section>
+
+    <section class="panel" id="panel-criterios">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom: 0;">
+          <span class="pill">Presets de critérios</span>
+          <div class="chips" id="criteriaPresets">
+            <button class="btn" data-cpreset="balanced" type="button">Equilibrado</button>
+            <button class="btn" data-cpreset="objective" type="button">Só Objetivos</button>
+            <button class="btn" data-cpreset="noPenalties" type="button">Sem Penalidades</button>
+            <button class="btn" data-cpreset="all" type="button">Todos</button>
+          </div>
+        </div>
+      </div>
+      <div id="criteriaBlocks"></div>
+    </section>
+
+    <section class="panel" id="panel-notas">
+      <div class="card">
+        <div class="toolbar">
+          <span class="pill" id="notesFilterBadge">Exibindo: Todos (64)</span>
+          <span class="team-meta">Notas de 0 a 10 para critérios subjetivos</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <select class="select-input" id="noteCriterionSelect"></select>
+          <input class="search-input" id="noteSearch" type="search" placeholder="Filtrar clube..." />
+        </div>
+        <div class="crit-desc" id="noteCriterionDesc" style="margin-top: 8px;"></div>
+      </div>
+      <div class="card" id="notesList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="toolbar">
+        <strong id="modalTitle">Detalhes</strong>
+        <button class="btn" id="modalClose" type="button">Fechar</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "sem_clubismo_state_v3";
+      const THEME_KEY = "sem_clubismo_theme_v1";
+      const TOP12_IDS = ["fla", "pal", "sao", "cor", "gre", "int", "cam", "cru", "flu", "bot", "san", "vas"];
+
+      const TEAMS = [
+        { id: "fla", name: "Flamengo", div: "A", color: "#c62828", stadium: "Maracanã", obj: 94 },
+        { id: "pal", name: "Palmeiras", div: "A", color: "#15803d", stadium: "Allianz Parque", obj: 95 },
+        { id: "sao", name: "São Paulo", div: "A", color: "#b91c1c", stadium: "Morumbi", obj: 91 },
+        { id: "cor", name: "Corinthians", div: "A", color: "#111827", stadium: "Neo Química Arena", obj: 88 },
+        { id: "gre", name: "Grêmio", div: "A", color: "#0284c7", stadium: "Arena do Grêmio", obj: 86 },
+        { id: "int", name: "Internacional", div: "A", color: "#dc2626", stadium: "Beira-Rio", obj: 85 },
+        { id: "cam", name: "Atlético-MG", div: "A", color: "#1f2937", stadium: "Arena MRV", obj: 82 },
+        { id: "cru", name: "Cruzeiro", div: "A", color: "#1d4ed8", stadium: "Mineirão", obj: 84 },
+        { id: "flu", name: "Fluminense", div: "A", color: "#7f1d1d", stadium: "Maracanã", obj: 81 },
+        { id: "bot", name: "Botafogo", div: "A", color: "#334155", stadium: "Nilton Santos", obj: 79 },
+        { id: "san", name: "Santos", div: "A", color: "#0f172a", stadium: "Vila Belmiro", obj: 87 },
+        { id: "vas", name: "Vasco", div: "A", color: "#374151", stadium: "São Januário", obj: 78 },
+        { id: "bah", name: "Bahia", div: "A", color: "#2563eb", stadium: "Fonte Nova", obj: 74 },
+        { id: "for", name: "Fortaleza", div: "A", color: "#1e40af", stadium: "Castelão", obj: 68 },
+        { id: "cap", name: "Athletico-PR", div: "A", color: "#991b1b", stadium: "Ligga Arena", obj: 72 },
+        { id: "rbb", name: "RB Bragantino", div: "A", color: "#e11d48", stadium: "Nabi Abi Chedid", obj: 56 },
+        { id: "vit", name: "Vitória", div: "A", color: "#b91c1c", stadium: "Barradão", obj: 62 },
+        { id: "mir", name: "Mirassol", div: "A", color: "#eab308", stadium: "Maião", obj: 48 },
+        { id: "cori", name: "Coritiba", div: "A", color: "#166534", stadium: "Couto Pereira", obj: 65 },
+        { id: "rem", name: "Remo", div: "A", color: "#1e3a8a", stadium: "Mangueirão", obj: 59 },
+        { id: "ath", name: "Atlético-GO", div: "B", color: "#dc2626", stadium: "Antônio Accioly", obj: 55 },
+        { id: "cea", name: "Ceará", div: "B", color: "#111827", stadium: "Castelão", obj: 60 },
+        { id: "cui", name: "Cuiabá", div: "B", color: "#15803d", stadium: "Arena Pantanal", obj: 46 },
+        { id: "spo", name: "Sport", div: "B", color: "#b91c1c", stadium: "Ilha do Retiro", obj: 66 },
+        { id: "goi", name: "Goiás", div: "B", color: "#16a34a", stadium: "Serrinha", obj: 57 },
+        { id: "cri", name: "Criciúma", div: "B", color: "#eab308", stadium: "Heriberto Hülse", obj: 58 },
+        { id: "ava", name: "Avaí", div: "B", color: "#1d4ed8", stadium: "Ressacada", obj: 54 },
+        { id: "juv", name: "Juventude", div: "B", color: "#15803d", stadium: "Alfredo Jaconi", obj: 56 },
+        { id: "ame", name: "América-MG", div: "B", color: "#166534", stadium: "Independência", obj: 58 },
+        { id: "ope", name: "Operário-PR", div: "B", color: "#111827", stadium: "Germano Krüger", obj: 47 },
+        { id: "nov", name: "Novorizontino", div: "B", color: "#ca8a04", stadium: "Jorjão", obj: 45 },
+        { id: "crb", name: "CRB", div: "B", color: "#dc2626", stadium: "Rei Pelé", obj: 52 },
+        { id: "vil", name: "Vila Nova", div: "B", color: "#b91c1c", stadium: "OBA", obj: 50 },
+        { id: "pay", name: "Paysandu", div: "B", color: "#0284c7", stadium: "Curuzu", obj: 57 },
+        { id: "bot_sp", name: "Botafogo-SP", div: "B", color: "#dc2626", stadium: "Santa Cruz", obj: 46 },
+        { id: "cha", name: "Chapecoense", div: "B", color: "#16a34a", stadium: "Arena Condá", obj: 53 },
+        { id: "lon", name: "Londrina", div: "B", color: "#1e3a8a", stadium: "Estádio do Café", obj: 49 },
+        { id: "ponte", name: "Ponte Preta", div: "B", color: "#111827", stadium: "Moisés Lucarelli", obj: 55 },
+        { id: "guar", name: "Guarani", div: "B", color: "#15803d", stadium: "Brinco de Ouro", obj: 61 },
+        { id: "fig", name: "Figueirense", div: "B", color: "#1f2937", stadium: "Orlando Scarpelli", obj: 55 },
+        { id: "abc", name: "ABC", div: "C", color: "#111827", stadium: "Frasqueirão", obj: 50 },
+        { id: "alt", name: "Altos", div: "C", color: "#dc2626", stadium: "Albertão", obj: 38 },
+        { id: "ama", name: "Amazonas", div: "C", color: "#ca8a04", stadium: "Arena da Amazônia", obj: 39 },
+        { id: "apa", name: "Aparecidense", div: "C", color: "#2563eb", stadium: "Aníbal Batista", obj: 37 },
+        { id: "bot_pb", name: "Botafogo-PB", div: "C", color: "#111827", stadium: "Almeidão", obj: 44 },
+        { id: "bru", name: "Brusque", div: "C", color: "#ca8a04", stadium: "Augusto Bauer", obj: 42 },
+        { id: "cax", name: "Caxias", div: "C", color: "#7f1d1d", stadium: "Centenário", obj: 45 },
+        { id: "con", name: "Confiança", div: "C", color: "#1d4ed8", stadium: "Batistão", obj: 43 },
+        { id: "fer", name: "Ferroviária", div: "C", color: "#991b1b", stadium: "Fonte Luminosa", obj: 44 },
+        { id: "fer_ce", name: "Ferroviário", div: "C", color: "#111827", stadium: "Presidente Vargas", obj: 40 },
+        { id: "flo", name: "Floresta", div: "C", color: "#16a34a", stadium: "Domingão", obj: 36 },
+        { id: "itu", name: "Ituano", div: "C", color: "#b91c1c", stadium: "Novelli Júnior", obj: 45 },
+        { id: "jac", name: "Jacuipense", div: "C", color: "#166534", stadium: "Eliel Martins", obj: 35 },
+        { id: "man", name: "Manaus", div: "C", color: "#1d4ed8", stadium: "Arena da Amazônia", obj: 38 },
+        { id: "mar", name: "Maringá", div: "C", color: "#334155", stadium: "Willie Davids", obj: 39 },
+        { id: "nau", name: "Náutico", div: "C", color: "#dc2626", stadium: "Aflitos", obj: 56 },
+        { id: "ret", name: "Retrô", div: "C", color: "#0f172a", stadium: "Arena de Pernambuco", obj: 37 },
+        { id: "sam", name: "Sampaio Corrêa", div: "C", color: "#15803d", stadium: "Castelão (MA)", obj: 46 },
+        { id: "sao_b", name: "São Bernardo", div: "C", color: "#ca8a04", stadium: "Primeiro de Maio", obj: 41 },
+        { id: "sao_j", name: "São José-RS", div: "C", color: "#1e3a8a", stadium: "Passo d'Areia", obj: 39 },
+        { id: "tom", name: "Tombense", div: "C", color: "#b91c1c", stadium: "Almeidão (MG)", obj: 38 },
+        { id: "vol", name: "Volta Redonda", div: "C", color: "#ca8a04", stadium: "Raulino de Oliveira", obj: 43 },
+        { id: "ypi", name: "Ypiranga-RS", div: "C", color: "#15803d", stadium: "Colosso da Lagoa", obj: 40 },
+        { id: "cam_c", name: "Campinense", div: "C", color: "#b91c1c", stadium: "Amigão", obj: 44 }
+      ];
+
+      const CRITERIA = [
+        { id: "brasileirao", block: "obj", name: "Brasileirões", desc: "Títulos da Série A do Campeonato Brasileiro.", weight: 9, enabled: true, mode: "obj" },
+        { id: "libertadores", block: "obj", name: "Libertadores", desc: "Conquistas da principal competição da América do Sul.", weight: 10, enabled: true, mode: "obj" },
+        { id: "cdb", block: "obj", name: "Copa do Brasil", desc: "Títulos do mata-mata nacional.", weight: 7, enabled: true, mode: "obj" },
+        { id: "mundial", block: "obj", name: "Mundial / Intercontinental", desc: "Conquistas mundiais ou intercontinentais reconhecidas.", weight: 8, enabled: true, mode: "obj" },
+        { id: "recopa", block: "obj", name: "Recopa Sul-Americana", desc: "Duelo entre os campeões da Libertadores e Sul-Americana.", weight: 4, enabled: true, mode: "obj" },
+        { id: "supercopa", block: "obj", name: "Supercopa do Brasil", desc: "Duelo entre o campeão brasileiro e o da Copa do Brasil.", weight: 3, enabled: true, mode: "obj" },
+        { id: "estaduais", block: "obj", name: "Estaduais", desc: "Peso histórico dos títulos regionais e estaduais.", weight: 2, enabled: false, mode: "obj" },
+        { id: "estadio", block: "sub", name: "Estádio", desc: "Estrutura, atmosfera, localização e mística da casa do clube.", weight: 6, enabled: true, mode: "sub" },
+        { id: "torcida", block: "sub", name: "Torcida", desc: "Tamanho, engajamento, festa e presença nos jogos.", weight: 7, enabled: true, mode: "sub" },
+        { id: "camisa", block: "sub", name: "Camisa", desc: "Beleza dos uniformes e tradição visual do manto.", weight: 4, enabled: true, mode: "sub" },
+        { id: "resenha", block: "sub", name: "Resenha / Entretenimento", desc: "Capacidade de gerar meme, caos e entretenimento.", weight: 4, enabled: true, mode: "sub" },
+        { id: "mata_mata", block: "sub", name: "Peso no Mata-Mata", desc: "Mística copeira e medo que impõe em jogos eliminatórios.", weight: 6, enabled: true, mode: "sub" },
+        { id: "rebaixamentos", block: "pen", name: "Rebaixamentos", desc: "Desconta pontos conforme o histórico de quedas de divisão.", weight: 6, enabled: true, mode: "pen" },
+        { id: "odio_rivais", block: "pen", name: "Ódio dos Rivais", desc: "O quanto o clube incomoda e gera antipatia fora da sua torcida.", weight: 4, enabled: true, mode: "pen" },
+        { id: "ajuda_externa", block: "pen", name: "Ajuda Externa", desc: "Percepção de favorecimento extracampo ou de arbitragem.", weight: 5, enabled: true, mode: "pen" },
+        { id: "soberba", block: "pen", name: "Soberba da Torcida", desc: "Penalidade para quem canta vitória antes da hora.", weight: 3, enabled: false, mode: "pen" }
+      ];
+
+      function defaultScores() {
+        const scores = {};
+        for (const t of TEAMS) {
+          const base = Math.max(2, Math.min(9, Math.round(t.obj / 12)));
+          scores[t.id] = {
+            estadio: base,
+            torcida: base,
+            camisa: Math.max(3, Math.min(9, ((base + 1) % 9) + 1)),
+            resenha: 5,
+            mata_mata: base,
+            rebaixamentos: t.div === "A" ? 2 : t.div === "B" ? 5 : 7,
+            odio_rivais: TOP12_IDS.includes(t.id) ? 7 : 3,
+            ajuda_externa: 3,
+            soberba: TOP12_IDS.includes(t.id) ? 6 : 2
+          };
+        }
+        return scores;
+      }
+
+      function defaultState() {
+        return {
+          activeTab: "ranking",
+          filterLabel: "Todos (64)",
+          activeTeamIds: TEAMS.map((t) => t.id),
+          criteria: CRITERIA.map((c) => ({ ...c })),
+          scores: defaultScores(),
+          noteCriterionId: "estadio"
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            activeTeamIds: Array.isArray(parsed.activeTeamIds) && parsed.activeTeamIds.length ? parsed.activeTeamIds : base.activeTeamIds,
+            criteria: Array.isArray(parsed.criteria) && parsed.criteria.length ? parsed.criteria : base.criteria,
+            scores: { ...base.scores, ...(parsed.scores || {}) }
+          };
+        } catch (_err) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_err) {}
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.classList.toggle("dark", isDark);
+        const btn = document.getElementById("btnTheme");
+        const meta = document.getElementById("themeColorMeta");
+        if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+        if (meta) meta.setAttribute("content", isDark ? "#0f172a" : "#374df5");
+        try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_err) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function crestSvg(team) {
+        const initials = team.name.split(/[\s-]+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase();
+        return `<svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M18 2.5 L30.5 7 L28.5 21 C27 27.5 22.5 31.5 18 33.5 C13.5 31.5 9 27.5 7.5 21 L5.5 7 Z" fill="${team.color}" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
+          <path d="M18 5 L28 8.7 L26.3 20.5 C25 25.8 21.4 29 18 30.8 C14.6 29 11 25.8 9.7 20.5 L8 8.7 Z" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+          <text x="18" y="21.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800" font-family="sans-serif">${initials}</text>
+        </svg>`;
+      }
+
+      function computeTeamScore(team) {
+        const enabledCriteria = state.criteria.filter((c) => c.enabled && c.weight > 0);
+        const totalWeight = enabledCriteria.reduce((acc, c) => acc + c.weight, 0) || 1;
+        const tScores = state.scores[team.id] || {};
+        let positiveSum = 0;
+        let penaltySum = 0;
+        const breakdown = [];
+
+        for (const c of enabledCriteria) {
+          let raw = 0;
+          if (c.mode === "obj") {
+            const mod = c.id === "estaduais" ? 0.85 : c.id === "recopa" ? 0.9 : c.id === "supercopa" ? 0.88 : 1;
+            raw = Math.max(0, Math.min(10, (team.obj / 10) * mod));
+          } else {
+            raw = Math.max(0, Math.min(10, Number(tScores[c.id] ?? 5)));
+          }
+          const weighted = (raw / 10) * c.weight;
+          if (c.mode === "pen") {
+            penaltySum += weighted;
+            breakdown.push({ name: c.name, val: -weighted, isPen: true });
+          } else {
+            positiveSum += weighted;
+            breakdown.push({ name: c.name, val: weighted, isPen: false });
+          }
+        }
+
+        const normalized = Math.max(0, Math.min(100, ((positiveSum - penaltySum) / totalWeight) * 100));
+        return { score: normalized, breakdown };
+      }
+
+      function setTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tabName));
+      }
+
+      function renderRanking() {
+        const activeSet = new Set(state.activeTeamIds);
+        const badge = document.getElementById("rankingFilterBadge");
+        if (badge) badge.textContent = `Exibindo: ${state.filterLabel} (${activeSet.size})`;
+
+        const rows = TEAMS
+          .filter((t) => activeSet.has(t.id))
+          .map((t) => ({ team: t, ...computeTeamScore(t) }))
+          .sort((a, b) => b.score - a.score);
+
+        const list = document.getElementById("rankingList");
+        if (!list) return;
+
+        list.innerHTML = rows.map((item, idx) => {
+          const pos = idx + 1;
+          const posClass = pos === 1 ? "top1" : pos === 2 ? "top2" : pos === 3 ? "top3" : "";
+          return `
+            <div class="rank-row" data-team-id="${item.team.id}">
+              <div class="pos ${posClass}">${pos}º</div>
+              <div>${crestSvg(item.team)}</div>
+              <div>
+                <div class="team-name">${item.team.name}</div>
+                <div class="team-meta">Série ${item.team.div} · toque para detalhes</div>
+              </div>
+              <div class="score-badge">${item.score.toFixed(1)}</div>
+            </div>
+          `;
+        }).join("");
+
+        list.querySelectorAll(".rank-row").forEach((row) => {
+          row.addEventListener("click", () => openBreakdown(row.dataset.teamId));
+        });
+      }
+
+      function renderTeams() {
+        const activeSet = new Set(state.activeTeamIds);
+        const badge = document.getElementById("timesCountBadge");
+        if (badge) badge.textContent = `${activeSet.size} de ${TEAMS.length} clubes ativos`;
+
+        const query = (document.getElementById("teamSearch")?.value || "").trim().toLowerCase();
+        const filtered = TEAMS.filter((t) => !query || t.name.toLowerCase().includes(query) || `série ${t.div.toLowerCase()}`.includes(query));
+        const grid = document.getElementById("teamGrid");
+        if (!grid) return;
+
+        grid.innerHTML = filtered.map((t) => {
+          const checked = activeSet.has(t.id);
+          return `
+            <div class="team-toggle ${checked ? "" : "off"}">
+              <div class="team-left">
+                ${crestSvg(t)}
+                <div>
+                  <div class="team-name">${t.name}</div>
+                  <div class="team-meta">Série ${t.div}</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-team-toggle="${t.id}" ${checked ? "checked" : ""} />
+                <span class="slider"></span>
+              </label>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("input[data-team-toggle]").forEach((input) => {
+          input.addEventListener("change", () => {
+            const id = input.dataset.teamToggle;
+            const next = new Set(state.activeTeamIds);
+            if (input.checked) next.add(id);
+            else if (next.size > 1) next.delete(id);
+            else {
+              input.checked = true;
+              showToast("Mantenha ao menos 1 clube ativo");
+              return;
+            }
+            state.activeTeamIds = Array.from(next);
+            state.filterLabel = "Seleção manual";
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderCriteria() {
+        const blocks = [
+          { key: "obj", title: "1. Objetivos" },
+          { key: "sub", title: "2. Subjetivos (0–10)" },
+          { key: "pen", title: "3. Penalidades" }
+        ];
+        const wrap = document.getElementById("criteriaBlocks");
+        if (!wrap) return;
+
+        wrap.innerHTML = blocks.map((b) => {
+          const items = state.criteria.filter((c) => c.block === b.key);
+          return `
+            <div class="card">
+              <h3 class="block-title">${b.title}</h3>
+              ${items.map((c) => `
+                <div class="crit-item">
+                  <div class="crit-top">
+                    <div>
+                      <strong>${c.name}</strong>
+                      <div class="crit-desc">${c.desc || ""}</div>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" data-crit-toggle="${c.id}" ${c.enabled ? "checked" : ""} />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="crit-controls">
+                    <input type="range" min="0" max="10" step="1" value="${c.weight}" data-crit-weight="${c.id}" />
+                    <span class="team-meta" style="text-align:right;font-weight:700;">Peso ${c.weight}/10</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }).join("");
+
+        wrap.querySelectorAll("input[data-crit-toggle]").forEach((el) => {
+          el.addEventListener("change", () => {
+            const c = state.criteria.find((x) => x.id === el.dataset.critToggle);
+            if (!c) return;
+            c.enabled = el.checked;
+            saveState();
+            renderRanking();
+            renderNotesSelect();
+            renderNotesList();
+          });
+        });
+
+        wrap.querySelectorAll("input[data-crit-weight]").forEach((el) => {
+          el.addEventListener("input", () => {
+            const c = state.criteria.find((x) => x.id === el.dataset.critWeight);
+            if (!c) return;
+            c.weight = Number(el.value);
+            saveState();
+            renderCriteria();
+            renderRanking();
+          });
+        });
+      }
+
+      function renderNotesSelect() {
+        const select = document.getElementById("noteCriterionSelect");
+        if (!select) return;
+        const subjective = state.criteria.filter((c) => c.mode === "sub" || c.mode === "pen");
+        if (!subjective.some((c) => c.id === state.noteCriterionId)) state.noteCriterionId = subjective[0]?.id || "estadio";
+        select.innerHTML = subjective.map((c) => `<option value="${c.id}" ${c.id === state.noteCriterionId ? "selected" : ""}>${c.name}</option>`).join("");
+        const current = subjective.find((c) => c.id === state.noteCriterionId);
+        const descEl = document.getElementById("noteCriterionDesc");
+        if (descEl) descEl.textContent = current?.desc || "";
+      }
+
+      function renderNotesList() {
+        const activeSet = new Set(state.activeTeamIds);
+        const badge = document.getElementById("notesFilterBadge");
+        if (badge) badge.textContent = `Exibindo: ${state.filterLabel} (${activeSet.size})`;
+
+        const critId = state.noteCriterionId || "estadio";
+        const query = (document.getElementById("noteSearch")?.value || "").trim().toLowerCase();
+        const teams = TEAMS.filter((t) => activeSet.has(t.id) && (!query || t.name.toLowerCase().includes(query)));
+        const list = document.getElementById("notesList");
+        if (!list) return;
+
+        list.innerHTML = teams.map((t) => {
+          const val = Number(state.scores[t.id]?.[critId] ?? 5);
+          const showStadium = critId === "estadio";
+          return `
+            <div class="note-row">
+              <div class="note-header">
+                <div class="team-left">
+                  ${crestSvg(t)}
+                  <div>
+                    <div class="team-name">${t.name}</div>
+                    ${showStadium ? `<span class="stadium-tag">Estádio: ${t.stadium}</span>` : ""}
+                  </div>
+                </div>
+                <strong id="val-${t.id}">${val}/10</strong>
+              </div>
+              <input type="range" min="0" max="10" step="1" value="${val}" data-note-team="${t.id}" />
+            </div>
+          `;
+        }).join("");
+
+        list.querySelectorAll("input[data-note-team]").forEach((slider) => {
+          slider.addEventListener("input", () => {
+            const teamId = slider.dataset.noteTeam;
+            const v = Number(slider.value);
+            state.scores[teamId] = state.scores[teamId] || {};
+            state.scores[teamId][critId] = v;
+            const label = document.getElementById("val-" + teamId);
+            if (label) label.textContent = `${v}/10`;
+            saveState();
+            renderRanking();
+          });
+        });
+      }
+
+      function openBreakdown(teamId) {
+        const team = TEAMS.find((t) => t.id === teamId);
+        if (!team) return;
+        const result = computeTeamScore(team);
+        const title = document.getElementById("modalTitle");
+        const body = document.getElementById("modalBody");
+        if (title) title.textContent = `${team.name} · ${result.score.toFixed(1)} pts`;
+        if (body) {
+          body.innerHTML = result.breakdown.map((b) => `
+            <div class="breakdown-line">
+              <span>${b.name}</span>
+              <strong style="color:${b.isPen ? "var(--bad)" : "var(--ok)"}">${b.isPen ? b.val.toFixed(1) : "+" + b.val.toFixed(1)}</strong>
+            </div>
+          `).join("");
+        }
+        document.getElementById("modalBackdrop")?.classList.add("open");
+      }
+
+      function renderAll() {
+        renderRanking();
+        renderTeams();
+        renderCriteria();
+        renderNotesSelect();
+        renderNotesList();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+        document.getElementById("btnGoTimes")?.addEventListener("click", () => setTab("times"));
+        document.getElementById("btnTheme")?.addEventListener("click", () => applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark"));
+
+        document.getElementById("btnShare")?.addEventListener("click", async () => {
+          const activeSet = new Set(state.activeTeamIds);
+          const top = TEAMS.filter((t) => activeSet.has(t.id)).map((t) => ({ t, ...computeTeamScore(t) })).sort((a, b) => b.score - a.score).slice(0, 10);
+          const text = [`Sem Clubismo (${state.filterLabel}):`, ...top.map((item, i) => `${i + 1}. ${item.t.name} — ${item.score.toFixed(1)}`)].join("\n");
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              showToast("Top 10 copiado para o WhatsApp!");
+              return;
+            }
+          } catch (_err) {}
+          showToast("Não foi possível copiar automaticamente");
+        });
+
+        document.querySelectorAll("#teamPresets [data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = btn.dataset.preset;
+            if (p === "all") { state.activeTeamIds = TEAMS.map((t) => t.id); state.filterLabel = "Todos (64)"; }
+            else if (p === "top12") { state.activeTeamIds = [...TOP12_IDS]; state.filterLabel = "Top 12"; }
+            else { state.activeTeamIds = TEAMS.filter((t) => t.div === p).map((t) => t.id); state.filterLabel = `Série ${p}`; }
+            saveState();
+            renderAll();
+            showToast(`Filtro aplicado: ${state.filterLabel}`);
+          });
+        });
+
+        document.getElementById("btnResetTeams")?.addEventListener("click", () => {
+          state.activeTeamIds = TEAMS.map((t) => t.id);
+          state.filterLabel = "Todos (64)";
+          saveState();
+          renderAll();
+          showToast("Clubes restaurados");
+        });
+
+        document.getElementById("teamSearch")?.addEventListener("input", renderTeams);
+
+        document.querySelectorAll("#criteriaPresets [data-cpreset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mode = btn.dataset.cpreset;
+            if (mode === "balanced") state.criteria = CRITERIA.map((c) => ({ ...c }));
+            else if (mode === "objective") state.criteria = state.criteria.map((c) => ({ ...c, enabled: c.mode === "obj" && c.id !== "estaduais" }));
+            else if (mode === "noPenalties") state.criteria = state.criteria.map((c) => ({ ...c, enabled: c.mode === "pen" ? false : c.enabled }));
+            else if (mode === "all") state.criteria = state.criteria.map((c) => ({ ...c, enabled: true }));
+            saveState();
+            renderAll();
+            showToast("Preset de critérios aplicado");
+          });
+        });
+
+        document.getElementById("noteCriterionSelect")?.addEventListener("change", (e) => {
+          state.noteCriterionId = e.target.value;
+          saveState();
+          renderNotesSelect();
+          renderNotesList();
+        });
+
+        document.getElementById("noteSearch")?.addEventListener("input", renderNotesList);
+        document.getElementById("modalClose")?.addEventListener("click", () => document.getElementById("modalBackdrop")?.classList.remove("open"));
+        document.getElementById("modalBackdrop")?.addEventListener("click", (e) => { if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open"); });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        let savedTheme = "light";
+        try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (_err) {}
+        applyTheme(savedTheme);
+        bindEvents();
+        setTab(state.activeTab || "ranking");
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
